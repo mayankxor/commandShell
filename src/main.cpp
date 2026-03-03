@@ -11,6 +11,6 @@ int main() {
   while(1){
     std::cout << "$ ";
     std::getline(std::cin, command);
-    std::cout<<command<<": command not found";
+    std::cout<<command<<": command not found\n";
   }
 }
