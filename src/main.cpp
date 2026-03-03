@@ -17,8 +17,8 @@ int main() {
     }
 
     // echo command
-    if(command.substr(0, 4) == "echo "){
-      std::cout<<command.substr(5, command.size()-1);
+    if(command.substr(0, 5) == "echo "){
+      std::cout<<command.substr(5, command.size());
       continue;
     }
     std::cout<<command<<": command not found\n";
