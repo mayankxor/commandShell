@@ -40,6 +40,11 @@ int main() {
     }
 
     // type command
+    // TODO: make type handle multiple arguments
+    // ex : type some this exit
+    // >> some: not found
+    // this: not found
+    // exit is a shell builtin
     std::vector<std::string> shell_builtins = {"echo", "type", "exit"}; // builtin commands
     if(commandVector[0]=="type"){
       if(std::find(shell_builtins.begin(), shell_builtins.end(), commandVector[1]) != shell_builtins.end()){ // found
