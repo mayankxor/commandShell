@@ -60,6 +60,9 @@ int main() {
     // >> some: not found
     // this: not found
     // exit is a shell builtin
+
+    // CAUTION: $ type 
+    // >> breaks down
     if(commandVector[0]=="type"){
       // if builtin
       if(std::find(shell_builtins.begin(), shell_builtins.end(), commandVector[1]) != shell_builtins.end()){ // found
