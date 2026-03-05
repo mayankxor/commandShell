@@ -36,7 +36,7 @@ int main() {
   }
 
   // builtin commands
-  std::vector<std::string> shell_builtins = {"echo", "type", "exit"};
+  std::vector<std::string> shell_builtins = {"echo", "type", "exit", "pwd"};
 
   std::string command;
   // REPL loop
