@@ -97,6 +97,11 @@ int main() {
       continue;
     }
 
+    if(commandVector[0]=="pwd"){
+      std::cout<<std::filesystem::current_path().string() << std::endl;
+      continue;
+    }
+
     // Run an executable from PATH
     std::optional<std::filesystem::path> executableGiven = isExecutableInPath(commandVector[0], pathVector);
     if(executableGiven){
