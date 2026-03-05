@@ -1,4 +1,7 @@
 #include <algorithm>
+#include <sys/wait.h>
+#include <optional>
+#include <sys/types.h>
 #include <unistd.h>
 #include <filesystem>
 #include <cstdlib>
@@ -6,6 +9,17 @@
 #include <string>
 #include<vector>
 #include<sstream>
+
+std::optional<std::filesystem::path> isExecutableInPath(std::string executable, std::vector<std::string> vectorPath){
+  std::filesystem::path filename;
+  for(std::string currpath: vectorPath){
+    filename = std::filesystem::path(currpath)/executable;
+    if(std::filesystem::exists(filename) && access(filename.c_str(), X_OK)==0){
+      return filename;
+    }
+  }
+  return std::nullopt;
+}
 
 int main() {
   // Flush after every std::cout / std:cerr
@@ -35,11 +49,14 @@ int main() {
     }
 
     // break down command with whitespace as delimiter
-    std::istringstream stream(command);
-    std::string token;
+    // TODO: use tighter scopes while refactoring like this:
     std::vector<std::string> commandVector;
-    while(stream >> token){
-      commandVector.push_back(token);
+    {
+      std::istringstream stream(command);
+      std::string token;
+      while(stream >> token){
+        commandVector.push_back(token);
+      }
     }
 
     // echo command
@@ -69,24 +86,36 @@ int main() {
         std::cout << commandVector[1] << " is a shell builtin\n";
         continue;
       }
-      else{
-        bool foundinpath=false;
-        // if in PATH
-        std::filesystem::path pathname;
-        for(std::string currpath: pathVector){
-          // full path of the executable
-          pathname = std::filesystem::path(currpath)/commandVector[1];
-          if(std::filesystem::exists(pathname) && access(pathname.c_str(), X_OK)==0){ // If file found and is executable
-            std::cout<<commandVector[1]<<" is "<<pathname.c_str()<<std::endl;
-            foundinpath=true;
-            break;
-          }
-        }
-        if(foundinpath){
-          continue;
-        }
+      
+      // if in PATH
+      std::optional<std::filesystem::path> result = isExecutableInPath(commandVector[1], pathVector);
+      if(result){
+        std::cout << commandVector[1] << " is " << (*result).c_str() << std::endl; // * is overloaded for std::optional<T>
+        continue;
       }
       std::cout << commandVector[1] << ": not found\n";
+      continue;
+    }
+
+    // Run an executable from PATH
+    std::optional<std::filesystem::path> executableGiven = isExecutableInPath(commandVector[0], pathVector);
+    if(executableGiven){
+      pid_t childPID = fork();
+      if(!childPID){ // child process
+        // c_str returns const char * and data returns char *(data returns something else for C++<17)
+        std::vector<char*> argslist;
+        for(std::string& arg: commandVector){
+          argslist.push_back(const_cast<char*>(arg.c_str())); // using c_str because data may give different result for different compiler.
+        }
+        argslist.push_back(nullptr);
+        // args are of type char * const argv[] which means
+        // its an array of pointers to characters.
+        // the pointers themselves are const.
+        execv((*executableGiven).c_str(), argslist.data()); // Here argslist.data is char** which is implicitly converted to char * const 
+      }
+      else{
+        waitpid(childPID, nullptr, 0);
+      }
       continue;
     }
     std::cout<<command<<": command not found\n";
