@@ -36,7 +36,7 @@ int main() {
   }
 
   // builtin commands
-  std::vector<std::string> shell_builtins = {"echo", "type", "exit", "pwd"};
+  std::vector<std::string> shell_builtins = {"echo", "type", "exit", "pwd", "cd"};
 
   std::string command;
   // REPL loop
@@ -68,6 +68,15 @@ int main() {
         std::cout<<commandVector[i] << " ";
       }
       std::cout << std::endl;
+      continue;
+    }
+
+    if (commandVector[0]=="cd"){
+      try {
+        std::filesystem::current_path(commandVector[1]);
+      } catch (const std::filesystem::filesystem_error& e) {
+        std::cout << "cd: "<<commandVector[1] << ": No such file or directory"<<std::endl;
+      }
       continue;
     }
 
