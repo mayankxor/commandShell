@@ -34,6 +34,7 @@ int main() {
   while(std::getline(pathstream, pathstring_var, ':')){
     pathVector.push_back(pathstring_var);
   }
+  const std::string home = std::getenv("HOME");
 
   // builtin commands
   std::vector<std::string> shell_builtins = {"echo", "type", "exit", "pwd", "cd"};
@@ -72,6 +73,9 @@ int main() {
     }
 
     if (commandVector[0]=="cd"){
+      if (commandVector[1][0]=='~'){
+        commandVector[1].replace(0, 1, home);
+      }
       try {
         std::filesystem::current_path(commandVector[1]);
       } catch (const std::filesystem::filesystem_error& e) {
