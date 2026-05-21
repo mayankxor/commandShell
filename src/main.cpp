@@ -52,11 +52,13 @@ int main() {
     // break down command with whitespace as delimiter
     // TODO: use tighter scopes while refactoring like this:
     std::vector<std::string> commandVector;
-    {
-      std::istringstream stream(command);
-      std::string token;
-      while(stream >> token){
-        commandVector.push_back(token);
+    if(!(std::count(command.begin(), command.end(), '\'')%2)){ // If even number of 's
+      {
+        std::istringstream stream(command);
+        std::string token;
+        while(stream >> token){
+
+        }
       }
     }
 
